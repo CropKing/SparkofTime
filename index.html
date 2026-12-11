@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>Эстафета — гача-платформер</title>
+<title>Spark of Time — гача-платформер</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -160,6 +160,7 @@ button:disabled{opacity:.45;cursor:default;transform:none}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:max(14px,3.5vmax);align-items:center;width:min(100%,980px)}
 .mleft{display:flex;flex-direction:column;align-items:center;gap:8px}
 .mleft h1.logo{font-size:clamp(30px,6.4vmax,86px)}
+.logo .lg2{display:block;font-size:.42em;letter-spacing:.18em;text-transform:uppercase;margin:.12em 0 0 .08em}
 .mparty{display:flex;gap:8px;justify-content:center;margin-top:4px}
 .mparty canvas{width:clamp(40px,5.6vmax,64px);height:auto;aspect-ratio:1;background:#0b0b20aa;border-radius:12px;border:2px solid #ffffff25}
 .mright{display:flex;flex-direction:column;gap:10px;width:100%;max-width:420px;justify-self:center}
@@ -289,7 +290,8 @@ h1.logo{background:linear-gradient(#fff6b0 8%,#ffd23f 45%,#ff9a2b 92%);-webkit-b
 .ginfo{overflow:hidden;padding:clamp(8px,2vmin,16px) 20px clamp(8px,2vmin,16px) 6px;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:6px;text-shadow:0 2px 6px #0007}
 .ginfo h2{font-size:clamp(20px,3vmax,36px);line-height:1}
 .ginfo p{font-size:clamp(11px,1.6vmax,14px);opacity:.95;line-height:1.35}
-.ginfo .lim{align-self:flex-start;background:#fff;color:#a0281a;font-weight:800;font-size:.7em;padding:3px 10px;border-radius:99px;text-shadow:none;box-shadow:0 2px 8px #0005}
+.ginfo .limrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;align-self:flex-start;margin-bottom:4px}.btimer{background:#00000066;color:#ffe9b0;font-weight:800;font-size:.7em;padding:3px 10px;border-radius:99px;border:1px solid #ffd23f66;white-space:nowrap}.btimer:empty{display:none}
+.lim{align-self:flex-start;background:#fff;color:#a0281a;font-weight:800;font-size:.7em;padding:3px 10px;border-radius:99px;text-shadow:none;box-shadow:0 2px 8px #0005}
 .feat{display:flex;gap:6px;margin-top:2px}
 .feat span{display:flex;flex-direction:column;align-items:center;font-size:.62em;font-weight:800;gap:1px}
 .feat canvas{width:42px;height:42px;border-radius:12px;background:#0005;box-shadow:inset 0 0 0 2px var(--g)}
@@ -342,7 +344,7 @@ h1.logo{background:linear-gradient(#fff6b0 8%,#ffd23f 45%,#ff9a2b 92%);-webkit-b
     <div class="mtop cur"></div>
     <div class="mgrid">
       <div class="mleft">
-        <h1 class="logo">ЭСТАФЕТА</h1>
+        <h1 class="logo">SPARK<span class="lg2">of&nbsp;Time</span></h1>
         <p class="sub">гача-платформер, где герои бегут по очереди</p>
         <div class="mparty" id="mParty"></div>
         
@@ -385,7 +387,7 @@ h1.logo{background:linear-gradient(#fff6b0 8%,#ffd23f 45%,#ff9a2b 92%);-webkit-b
     <div class="gban" id="banner">
       <canvas id="bCv" width="620" height="420"></canvas>
       <div class="ginfo">
-        <span class="lim" id="bLim">ЛИМИТИРОВАННЫЙ</span>
+        <span class="limrow"><span class="lim" id="bLim">ЛИМИТИРОВАННЫЙ</span><span class="btimer" id="bTimer"></span></span>
         <h2 id="bName"></h2>
         <p id="bDesc"></p>
         <div class="feat" id="bFeat"></div>
@@ -2228,15 +2230,18 @@ $('stSkip').onclick=()=>{if(!story)return;clearInterval(typeT);const d=story.don
 
 /* ---------- gacha ---------- */
 const BANNERS={
-  fire:{name:'Пламя Дракоши',lim:true,desc:'Лимитированный Дракоша летает и сжигает монстров! Если выпала другая легенда — следующая точно Дракоша.',feat:['feniks','blink','piro','grom'],c1:'#3a0d14',c2:'#c2381f',c3:'#ffb13b',glow:'#ff8a2b'},
+  fire:{name:'Пламя Дракоши',lim:true,end:Date.UTC(2026,11,16,16,0),desc:'Лимитированный Дракоша летает и сжигает монстров! Если выпала другая легенда — следующая точно Дракоша.',feat:['feniks','blink','piro','grom'],c1:'#3a0d14',c2:'#c2381f',c3:'#ffb13b',glow:'#ff8a2b'},
   std:{name:'Колодец героев',lim:false,desc:'Постоянный призыв: все герои, кроме лимитированных.',feat:['hrono','blink','ten','liana'],c1:'#120c3a',c2:'#4a2fa8',c3:'#a77bff',glow:'#b48cff'},
 };
 const RATE={l:1,e:8,r:35},PITY_E=10,PITY_L=70,SOFT_L=55;
 let curBanner='fire',banRAF=0;
+const banOpen=k=>!BANNERS[k].end||Date.now()<BANNERS[k].end;
+function banLeft(k){const ms=BANNERS[k].end-Date.now();if(ms<=0)return'';const d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60,sec=Math.floor(ms/1e3)%60;return d?`⏳ ${d} д ${h} ч ${m} мин`:h?`⏳ ${h} ч ${m} мин`:`⏳ ${m} мин ${String(sec).padStart(2,'0')} с`}
 function renderGacha(){
+  if(!banOpen(curBanner))curBanner='std';
   const B=BANNERS[curBanner];
-  const tabs=$('bTabs');tabs.innerHTML='';for(const k in BANNERS){const bt=document.createElement('button');bt.className='tab'+(k===curBanner?' on':'');bt.appendChild(iconCanvas(BANNERS[k].feat[0],68));bt.insertAdjacentHTML('beforeend',`<span>${BANNERS[k].name}</span>`);bt.onclick=()=>{curBanner=k;renderGacha()};tabs.appendChild(bt)}
-  $('banner').style.background=`linear-gradient(115deg,${B.c1},${B.c2} 55%,${B.c3})`;$('bName').textContent=B.name;$('bDesc').textContent=B.desc;$('bLim').style.display=B.lim?'':'none';
+  const tabs=$('bTabs');tabs.innerHTML='';for(const k in BANNERS){if(!banOpen(k))continue;const bt=document.createElement('button');bt.className='tab'+(k===curBanner?' on':'');bt.appendChild(iconCanvas(BANNERS[k].feat[0],68));bt.insertAdjacentHTML('beforeend',`<span>${BANNERS[k].name}</span>`);bt.onclick=()=>{curBanner=k;renderGacha()};tabs.appendChild(bt)}
+  $('banner').style.background=`linear-gradient(115deg,${B.c1},${B.c2} 55%,${B.c3})`;$('bName').textContent=B.name;$('bDesc').textContent=B.desc;$('bLim').style.display=B.lim?'':'none';$('bTimer').textContent=B.end?banLeft(curBanner):'';
   const ft=$('bFeat');ft.innerHTML='';B.feat.forEach(id=>{const sp=document.createElement('span');sp.style.setProperty('--g',RAR[HEROES[id].rar].c);sp.appendChild(iconCanvas(id,84));sp.insertAdjacentHTML('beforeend',`<i style="color:${RAR[HEROES[id].rar].c};font-style:normal">${'★'.repeat(HEROES[id].rar+2)}</i>`);ft.appendChild(sp)});
   $('gCoins').textContent=S.coins;$('gEss').textContent=S.ess;$('pull1').disabled=S.coins<100;$('pull10').disabled=S.coins<900;
   const pt=S.pity[curBanner];
@@ -2244,7 +2249,7 @@ function renderGacha(){
   $('pL').style.width=Math.min(100,pt.l/PITY_L*100)+'%';$('pLt').textContent=`через ${Math.max(1,PITY_L-pt.l)}`;
   $('bRates').innerHTML=`Шансы: легендарный <b>${RATE.l}%</b> · эпический ${RATE.e}% · редкий ${RATE.r}% · обычный ${(100-RATE.l-RATE.e-RATE.r).toFixed(1)}%.<br>Эпик или лучше гарантирован каждые ${PITY_E} призывов. Легенда гарантирована на ${PITY_L}-м, а начиная с ${SOFT_L+1}-го шанс на неё растёт с каждым призывом.<br>Повтор героя → эссенция: ◆${DUP.join(' / ◆')}${curBanner==='fire'&&S.guar?'<br><b>Следующая легенда — точно Дракоша</b>':''}`;
   cancelAnimationFrame(banRAF);const cv=$('bCv'),c=cv.getContext('2d');const pts=Array.from({length:26},()=>({x:Math.random()*620,y:Math.random()*420,s:Math.random(),p:Math.random()*6}));
-  const loop=()=>{if(curScr!=='gacha'||$('reveal').classList.contains('on')){banRAF=0;return}const t=performance.now()/1000;drawBanner(c,B,t,pts);banRAF=requestAnimationFrame(loop)};loop();
+  let lastSec=0;const loop=()=>{if(curScr!=='gacha'||$('reveal').classList.contains('on')){banRAF=0;return}const t=performance.now()/1000;if(B.end&&(t|0)!==lastSec){lastSec=t|0;if(!banOpen(curBanner)){renderGacha();return}$('bTimer').textContent=banLeft(curBanner)}drawBanner(c,B,t,pts);banRAF=requestAnimationFrame(loop)};loop();
 }
 $('ratesBtn').onclick=()=>{const p=$('bRates');p.hidden=!p.hidden};
 function drawBanner(c,B,t,pts){const W=620,Hh=420;c.clearRect(0,0,W,Hh);
@@ -2274,7 +2279,7 @@ function pickHero(r){
   return pick(stdPool(r));
 }
 let lastRes=[];
-function pull(n,cost){
+function pull(n,cost){if(!banOpen(curBanner)){renderGacha();return}
   if(S.coins<cost){toast('Не хватает монет — пройди уровни');return}
   S.coins-=cost;const res=[];const pt=S.pity[curBanner];
   for(let i=0;i<n;i++){const r=rollR(pt);const id=pickHero(r);const isNew=!S.owned[id];let ess=0;if(isNew)S.owned[id]=1;else{ess=DUP[HEROES[id].rar];S.ess+=ess}res.push({id,isNew,ess})}
