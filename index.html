@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Spark of Time — гача-платформер</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1a1036">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Spark of Time">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -160,6 +168,8 @@ button:disabled{opacity:.45;cursor:default;transform:none}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:max(14px,3.5vmax);align-items:center;width:min(100%,980px)}
 .mleft{display:flex;flex-direction:column;align-items:center;gap:8px}
 .mleft h1.logo{font-size:clamp(30px,6.4vmax,86px)}
+.instb{align-self:flex-start;margin-top:10px;background:linear-gradient(#ffe066,#ffb13b);color:#3a1a00;border:0;border-radius:99px;padding:8px 16px;font:800 14px Rubik,sans-serif;box-shadow:0 3px 0 #b5541e,0 6px 14px #0005;cursor:pointer}
+.insthint{margin-top:8px;max-width:340px;background:#1a1036e8;color:#fff;border-radius:12px;padding:10px 12px;font:600 13px/1.35 Rubik,sans-serif;box-shadow:0 6px 18px #0006}
 .logo .lg2{display:block;font-size:.42em;letter-spacing:.18em;text-transform:uppercase;margin:.12em 0 0 .08em}
 .mparty{display:flex;gap:8px;justify-content:center;margin-top:4px}
 .mparty canvas{width:clamp(40px,5.6vmax,64px);height:auto;aspect-ratio:1;background:#0b0b20aa;border-radius:12px;border:2px solid #ffffff25}
@@ -347,6 +357,8 @@ h1.logo{background:linear-gradient(#fff6b0 8%,#ffd23f 45%,#ff9a2b 92%);-webkit-b
         <h1 class="logo">SPARK<span class="lg2">of&nbsp;Time</span></h1>
         <p class="sub">гача-платформер, где герои бегут по очереди</p>
         <div class="mparty" id="mParty"></div>
+        <button class="instb" id="instBtn" hidden>📲 Установить игру</button>
+        <div class="insthint" id="instHint" hidden></div>
         
       </div>
       <div class="mright">
@@ -1325,10 +1337,23 @@ function drawHero(c,id,x,y,w,h,face,t,flip,alpha,ex){
   if(ex&&ex.shield){c.strokeStyle='#7fe3ffaa';c.lineWidth=2;c.beginPath();c.ellipse(0,0,hw+6,hh+6,0,0,7);c.stroke()}
   c.restore();
 }
-function drawIskra(c,x,y,s,t){c.save();c.translate(x,y);c.scale(s,s);const g=c.createRadialGradient(0,2,1,0,2,22);g.addColorStop(0,'#fff8c9');g.addColorStop(.45,'#ffb13b');g.addColorStop(1,'#ff6a2b00');c.fillStyle=g;c.beginPath();c.arc(0,2,22,0,7);c.fill();
-  const f=Math.sin(t*.15)*2;c.fillStyle='#ffc94a';c.beginPath();c.moveTo(-9,4);c.quadraticCurveTo(-10,-8,0,-16+f);c.quadraticCurveTo(10,-8,9,4);c.arc(0,4,9,0,Math.PI);c.fill();
-  c.fillStyle='#fff3b0';c.beginPath();c.ellipse(0,4,5,6,0,0,7);c.fill();
-  c.fillStyle='#3a1a0a';c.beginPath();c.arc(-3,3,1.6,0,7);c.arc(3,3,1.6,0,7);c.fill();c.restore()}
+function drawIskra(c,x,y,s,t){/*ISKRA*/c.save();c.translate(x,y);c.scale(s,s);const S=Math.sin,PI=Math.PI;
+  const gl=c.createRadialGradient(0,0,1,0,0,24);gl.addColorStop(0,'#fff2b0aa');gl.addColorStop(.5,'#ffb13b44');gl.addColorStop(1,'#ff6a2b00');c.fillStyle=gl;c.beginPath();c.arc(0,0,24,0,7);c.fill();
+  for(let i=0;i<4;i++){const k=((t*.012+i*.25)%1),a=i*1.7+t*.01;c.globalAlpha=1-k;c.fillStyle=i%2?'#ffe066':'#ff9a2b';c.beginPath();c.arc(S(a)*(9+k*6),10-k*30,1.3-k*.6,0,7);c.fill()}c.globalAlpha=1;
+  const w1=S(t*.11)*1.4,w2=S(t*.13+1.3)*1.2,w3=S(t*.09+2.1)*1.6;
+  const fl=(w,h,b)=>{c.beginPath();c.moveTo(-w,b);c.bezierCurveTo(-w*1.1,b-h*.42,-w*.6,b-h*.6,-w*.45+w2*.4,b-h*.8);c.quadraticCurveTo(-w*.28,b-h*.6,-w*.12,b-h*.63);c.bezierCurveTo(-w*.24,b-h*.88,-w*.05,b-h*.96,w1*.6,b-h);c.bezierCurveTo(w*.3,b-h*.84,w*.2,b-h*.7,w*.3,b-h*.6);c.quadraticCurveTo(w*.5,b-h*.66,w*.52+w3*.4,b-h*.82);c.bezierCurveTo(w*.98,b-h*.55,w*1.1,b-h*.3,w,b);c.arc(0,b,w,0,PI);c.closePath()};
+  for(const sd of[-1,1]){const sw=S(t*.12+sd)*1;c.save();c.translate(sd*10.5,6.5);c.rotate(sd*.55+sw*.08);c.beginPath();c.moveTo(0,-7.5);c.quadraticCurveTo(sd*1.2,-4,3.2,0);c.arc(0,0,3.2,0,PI);c.quadraticCurveTo(-sd*.6,-4,0,-7.5);c.closePath();const ag=c.createLinearGradient(0,-7,0,3);ag.addColorStop(0,'#ffd24a');ag.addColorStop(1,'#ff7a1a');c.fillStyle=ag;c.fill();c.strokeStyle='#b0360f';c.lineWidth=1.1;c.stroke();c.restore()}
+  fl(10.5,28,6);const g1=c.createLinearGradient(0,-22,0,17);g1.addColorStop(0,'#ffd24a');g1.addColorStop(.55,'#ff8a1e');g1.addColorStop(1,'#e8441a');c.fillStyle=g1;c.fill();c.strokeStyle='#b0360f';c.lineWidth=1.3;c.lineJoin='round';c.stroke();
+  c.save();fl(10.5,28,6);c.clip();c.fillStyle='#ffffff45';c.beginPath();c.ellipse(-5.6,-6,1.8,6.5,-.3,0,7);c.fill();c.fillStyle='#c0300a30';c.beginPath();c.ellipse(6,12,6,5,0,0,7);c.fill();c.restore();
+  c.save();c.translate(0,1);fl(7.6,21,6);const g2=c.createLinearGradient(0,-15,0,14);g2.addColorStop(0,'#fff5b0');g2.addColorStop(1,'#ffc43a');c.fillStyle=g2;c.fill();c.restore();
+  const fy=6.2;const fg=c.createRadialGradient(0,fy,1,0,fy+1,7.4);fg.addColorStop(0,'#fffbe8');fg.addColorStop(1,'#ffe9a8');c.fillStyle=fg;c.beginPath();c.ellipse(0,fy+.6,6.6,6.8,0,0,7);c.fill();
+  const bl=(t%200)<7;
+  for(const sx of[-2.7,2.7]){if(bl){c.strokeStyle='#5a2a0a';c.lineWidth=.9;c.lineCap='round';c.beginPath();c.moveTo(sx-1.3,fy+.3);c.lineTo(sx+1.3,fy+.3);c.stroke();continue}
+    const ex=sx+.25,ey=fy+.2,cw=1.35,ch=2.1;c.beginPath();c.moveTo(ex,ey-ch);c.lineTo(ex+cw,ey);c.lineTo(ex,ey+ch);c.lineTo(ex-cw,ey);c.closePath();
+    const eg=c.createLinearGradient(ex-cw,ey-ch,ex+cw,ey+ch);eg.addColorStop(0,'#8a3a10');eg.addColorStop(.5,'#3a1406');eg.addColorStop(1,'#1a0802');c.fillStyle=eg;c.fill();
+    c.fillStyle='#ffffffe0';c.beginPath();c.moveTo(ex-.15,ey-ch+.35);c.lineTo(ex+.55,ey-.25);c.lineTo(ex-.15,ey-.05);c.lineTo(ex-.7,ey-.35);c.closePath();c.fill();
+    c.fillStyle='#ffb86a90';c.beginPath();c.arc(ex+.35,ey+ch*.55,.28,0,7);c.fill()}
+  c.restore()}
 function vg(c,y0,y1,a,b){const g=c.createLinearGradient(0,y0,0,y1);g.addColorStop(0,a);g.addColorStop(1,b);return g}
 function drawVegAll(t){const B=G.boss;
   for(const u of B.u){if(u.dead&&u.dt<=0)continue;const uc=u.x+u.w/2,my=u.y+u.h/2;
@@ -2487,6 +2512,18 @@ function frame(now){acc+=Math.min(100,now-last);last=now;while(acc>=1000/60){ste
 requestAnimationFrame(frame);
 if(!S.seen.intro)playStory('intro',()=>show('menu'));else show('menu');
 }
+
+/* ---------- установка как приложение ---------- */
+(function(){const standalone=matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches||navigator.standalone;
+  const btn=document.getElementById('instBtn'),hint=document.getElementById('instHint');let ev=null;
+  if('serviceWorker'in navigator&&location.protocol==='https:'&&window.top===window){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+  if(standalone){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}return}
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;btn.hidden=false});
+  window.addEventListener('appinstalled',()=>{btn.hidden=true;hint.hidden=true});
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(ios&&location.protocol==='https:'&&window.top===window)btn.hidden=false;
+  btn.onclick=async()=>{if(ev){ev.prompt();const ch=await ev.userChoice.catch(()=>null);if(ch&&ch.outcome==='accepted')btn.hidden=true;ev=null;return}
+    hint.textContent=ios?'Нажми внизу Safari кнопку «Поделиться» (квадрат со стрелкой) → «На экран «Домой»». Игра появится на экране как приложение.':'Открой меню браузера ⋮ → «Установить приложение» или «Добавить на главный экран».';hint.hidden=!hint.hidden}})();
 </script>
 </body>
 </html>
