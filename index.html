@@ -1097,12 +1097,13 @@ function step(){
     if(!ov(p,m.x+2-ex,m.y+2-ex,m.w-4+2*ex,m.h-4+2*ex))continue;
     if(p.dash>0||p.flying||p.slam){if(!hitMob(m,p.x+12)){p.dash=0;p.ram=false;p.vx=-p.face*6;p.vy=-6*p.g;p.inv=Math.max(p.inv,20)}continue}
     const stompable=!(m.t==='spiky'||m.t==='ghost'||(m.t==='crab'&&m.up>0)||(m.t==='shade'&&m.fade>0)||(m.puff&&(m.t==='puffer'||m.t==='shroom')));
-    if(p.g===1&&p.vy>0&&(p.y+p.h-m.y)<14&&stompable){if((m.t==='beetle'||m.t==='golem')&&m.armor){m.armor=false;puff(m.x+m.w/2,m.y,m.t==='golem'?'#8a8070':'#2f5fa8',14)}else killMob(m);p.vy=K.j?-11:-8;p.cut=false;p.sq=-.2;continue}
-    if(p.inv<=0){die('hit');return}}
+    const pb=p.y+p.h-Math.max(p.vy,0),mt=m.y-(m.vy||0);
+    if(p.g===1&&p.vy>-1.5&&(pb<=mt+12||(p.y+p.h-m.y)<18)&&stompable){if((m.t==='beetle'||m.t==='golem')&&m.armor){m.armor=false;puff(m.x+m.w/2,m.y,m.t==='golem'?'#8a8070':'#2f5fa8',14)}else killMob(m);p.vy=K.j?-11:-8;p.cut=false;p.sq=-.2;continue}
+    if(p.inv<=0&&ov(p,m.x+5-ex,m.y+6-ex,m.w-10+2*ex,m.h-8+2*ex)){die('hit');return}}
   // boss
   const B=G.boss;
   if(B&&!B.dead&&!B.hide&&(B.t==='vulkan'?ov(p,B.x+B.w*.2,B.y+12,B.w*.6,B.h-12)||ov(p,B.x+B.w*.08,B.y+B.h*.55,B.w*.84,B.h*.45):ov(p,B.x+5,B.y+5,B.w-10,B.h-8))){
-    if(p.g===1&&p.vy>0&&(p.y+p.h-B.y)<20&&B.vuln){bossHit(dmg(p,p.slam?(p.lv>=2?3:2):1));p.vy=-11;p.slam=false;p.cut=false;p.inv=Math.max(p.inv,20)}
+    if(p.g===1&&p.vy>0&&((p.y+p.h-Math.max(p.vy,0))<=B.y+14||(p.y+p.h-B.y)<24)&&B.vuln){bossHit(dmg(p,p.slam?(p.lv>=2?3:2):1));p.vy=-11;p.slam=false;p.cut=false;p.inv=Math.max(p.inv,20)}
     else if(p.dash>0&&B.vuln){bossHit(dmg(p,p.ram?(p.lv>=2?3:2):1));p.dash=0;p.ram=false;p.vx=-Math.sign(B.x+B.w/2-p.x-12)*7;p.vy=-7*p.g;p.inv=Math.max(p.inv,30)}
     else if(p.inv<=0&&B.hurt<25){die('hit');return}}
   for(const c of G.camps)if(!c.on&&Math.abs(p.x+12-c.x)<34&&p.y>FLOOR-4*T){c.on=true;G.safe={x:c.x-12,y:FLOOR-30};puff(c.x,FLOOR-20,'#ffb13b',26);
